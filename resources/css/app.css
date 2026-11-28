@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.jsx';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-kemhan-crimson: #991B1B;
+    --color-kemhan-crimson-dark: #7F1D1D;
+    --color-kemhan-navy: #0B1220;
+    --color-kemhan-navy-panel: #111A2E;
+    --color-kemhan-gold: #B45309;
+    --color-kemhan-gold-bright: #EAB308;
+    --color-surface-canvas: #F4F6F9;
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 5rem;
+        overscroll-behavior-x: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+        overscroll-behavior-x: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    a[href],
+    button,
+    select,
+    summary,
+    label,
+    input,
+    textarea,
+    [role='button'],
+    [role='tab'] {
+        touch-action: manipulation;
+    }
+
+    a[href],
+    button:not(:disabled),
+    select:not(:disabled),
+    summary,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    *:focus-visible {
+        outline: 2px solid #991B1B;
+        outline-offset: 2px;
+    }
+
+    .overflow-y-auto,
+    .overflow-x-auto,
+    .overflow-auto {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+    }
+
+    .overflow-x-auto {
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+    }
+
+    .overflow-y-auto {
+        overscroll-behavior-y: contain;
+    }
+
+    .recharts-wrapper,
+    .recharts-surface {
+        touch-action: pan-y;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html,
+    .overflow-y-auto,
+    .overflow-x-auto,
+    .overflow-auto {
+        scroll-behavior: smooth;
+    }
+}
+
+html[data-smooth-scrolling='true'],
+html[data-inertia-navigating='true'],
+html[data-inertia-navigating='true'] *,
+[data-smooth-scrolling='true'] {
+    scroll-behavior: auto;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes loginBgReveal {
+    from {
+        opacity: 0;
+        transform: scale(1.06);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes ruleExpand {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes modalBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes drawerSlideIn {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes dropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes alertSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-login-bg {
+    animation: loginBgReveal 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-fade-slide-up {
+    animation: fadeSlideUp 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-card-reveal {
+    animation: cardReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-rule-expand {
+    transform-origin: left center;
+    animation: ruleExpand 540ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-page-enter {
+    animation: pageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-modal-backdrop {
+    animation: modalBackdropIn 180ms ease-out backwards;
+}
+
+.animate-modal-panel {
+    animation: modalPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-drawer-in {
+    animation: drawerSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-dropdown-in {
+    animation: dropdownIn 170ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-alert-in {
+    animation: alertSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.nav-accordion {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+        grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease-out;
+}
+
+.nav-accordion[data-collapsed='true'] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
