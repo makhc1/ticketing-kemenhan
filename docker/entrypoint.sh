@@ -26,11 +26,8 @@ chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 php artisan storage:link --force --no-interaction || true
 
-# Cache configuration, routes, and Blade views for production performance
-php artisan config:clear --no-interaction || true
-php artisan config:cache --no-interaction
-php artisan route:cache --no-interaction
-php artisan view:cache --no-interaction
+# Cache configuration, events, routes, and Blade views in a single PHP startup
+php artisan optimize --no-interaction
 
 # Run migrations with retry to tolerate serverless DB cold wake-up (e.g. TiDB Cloud Starter)
 echo "[entrypoint] Running database migrations..."
@@ -45,20 +42,25 @@ until php artisan migrate --force --no-interaction; do
     sleep 4
 done
 
-# Seed initial Ditjen Kuathan units & accounts on first boot only when users table is empty
+# Seed initial Ditjen Kuathan units & accounts on first boot (and recover if an earlier seed was interrupted)
 if [ "${SEED_ON_BOOT:-false}" = "true" ]; then
-    USER_COUNT=$(php -r '
+    NEEDS_SEED=$(php -r '
         require "vendor/autoload.php";
         $app = require "bootstrap/app.php";
         $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-        echo App\Models\User::count();
+        $incomplete = App\Models\User::count() === 0
+            || App\Models\User::where("username", "admin")->doesntExist()
+            || ! App\Models\Technician::exists()
+            || App\Models\TicketStatus::count() === 0;
+        echo $incomplete ? "1" : "0";
     ')
 
-    if [ "${USER_COUNT}" = "0" ]; then
-        echo "[entrypoint] Empty users table detected; seeding initial Ditjen Kuathan data..."
+    if [ "${NEEDS_SEED}" = "1" ]; then
+        echo "[entrypoint] Initial seed data incomplete; seeding Ditjen Kuathan data..."
         php artisan db:seed --force --no-interaction
+        echo "[entrypoint] Database seeding completed."
     else
-        echo "[entrypoint] Existing users detected (${USER_COUNT}); skipping initial seed."
+        echo "[entrypoint] Existing seed data detected; skipping initial seed."
     fi
 fi
 

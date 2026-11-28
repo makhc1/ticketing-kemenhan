@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\DamageType;
+use App\Models\NotificationPreference;
 use App\Models\ServiceType;
 use App\Models\Technician;
 use App\Models\Ticket;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Models\WarehouseDisbursement;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -420,9 +422,18 @@ class RoleSatkerPriorityAndWarehouseTest extends TestCase
 
     public function test_database_seeder_runs_cleanly_with_three_roles_and_warehouse_data(): void
     {
+        DB::enableQueryLog();
         $this->seed(DatabaseSeeder::class);
+        $queryCount = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(40, $queryCount);
 
         $subbagLahta = Unit::where('kode', 'SUBBAG_LAHTA')->firstOrFail();
+        $ditFasjas = Unit::where('kode', 'DIT_FASJAS')->firstOrFail();
+
+        $this->assertSame('DITJEN_KUATHAN/SET_DITJEN/BAG_INFARSIP/SUBBAG_LAHTA', $subbagLahta->path);
+        $this->assertSame('DITJEN_KUATHAN/DIT_FASJAS', $ditFasjas->path);
 
         $this->assertDatabaseHas('users', [
             'username' => 'admin',
@@ -480,13 +491,19 @@ class RoleSatkerPriorityAndWarehouseTest extends TestCase
             $this->assertDatabaseHas('units', ['kode' => $unitKode, 'is_active' => true]);
         }
 
+        $expectedPreferences = 7 * count(config('service_hardware.notification_events'));
+
         $this->assertSame(38, Unit::count());
         $this->assertSame(8, TicketStatus::count());
+        $this->assertSame(7, User::count());
+        $this->assertSame($expectedPreferences, NotificationPreference::count());
         $this->assertGreaterThanOrEqual(2, Ticket::count());
         $this->assertGreaterThanOrEqual(2, WarehouseDisbursement::count());
 
-        // Verify updated role labels exposed via Inertia shared auth props
+        // Verify updated role labels and seeded password exposed via Inertia shared auth props
         $admin = User::where('username', 'admin')->firstOrFail();
+        $this->assertTrue(Hash::check('password123', $admin->password));
+
         $this->actingAs($admin)
             ->get('/dashboard')
             ->assertOk()
@@ -498,5 +515,7 @@ class RoleSatkerPriorityAndWarehouseTest extends TestCase
         // Re-seeding stays idempotent
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(38, Unit::count());
+        $this->assertSame(7, User::count());
+        $this->assertSame($expectedPreferences, NotificationPreference::count());
     }
 }
