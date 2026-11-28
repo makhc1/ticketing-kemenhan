@@ -1,8 +1,30 @@
 # Stage 1: Base PHP 8.4 + Apache + production Composer dependencies
 FROM php:8.4-apache AS php-base
 
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-ENV COMPOSER_ALLOW_SUPERUSER=1
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    APP_NAME="Aplikasi Manajemen Servis Hardware" \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    APP_TIMEZONE=Asia/Jakarta \
+    APP_LOCALE=id \
+    APP_FALLBACK_LOCALE=id \
+    APP_FAKER_LOCALE=id_ID \
+    DEMO_MODE=false \
+    TWO_FACTOR_ENABLED=false \
+    SEED_ON_BOOT=true \
+    LOG_CHANNEL=stderr \
+    LOG_LEVEL=error \
+    SESSION_DRIVER=database \
+    SESSION_LIFETIME=120 \
+    SESSION_SECURE_COOKIE=true \
+    CACHE_STORE=database \
+    QUEUE_CONNECTION=sync \
+    FILESYSTEM_DISK=local \
+    DB_CONNECTION=mysql \
+    DB_PORT=4000 \
+    MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt \
+    PORT=10000
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
